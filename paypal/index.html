@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayFlow Clone (Fixed Mobile)</title>
+    <style>
+        /* --- RESET & BASIC --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #fff;
+            color: #000;
+            overflow-x: hidden; /* Horizontal scroll rokne ke liye */
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- VARIABLES --- */
+        :root {
+            --paypal-blue: #003087;
+            --paypal-blue-hover: #001f5c;
+            --paypal-light-blue: #0070ba;
+            --text-color: #2c2e2f;
+            --bg-gray: #f5f7f9;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 5%;
+            background: #fff;
+            border-bottom: 1px solid #e5e5e5;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: 70px;
+        }
+
+        .logo-container {
+            flex-shrink: 0;
+            z-index: 1001; /* Hamburger ke upar rahe */
+        }
+
+        .logo-container img {
+            height: 30px;
+            display: block;
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--paypal-blue);
+            z-index: 1001;
+        }
+
+        /* Navigation Links Container */
+        .nav-items {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-grow: 1;
+            justify-content: center;
+        }
+
+        /* Dropdown Styling */
+        .dropdown {
+            position: relative;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .dropbtn {
+            background: none;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 50px;
+            color: #000;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dropbtn:hover {
+            background-color: var(--bg-gray);
+            color: var(--paypal-blue);
+        }
+
+        .dropdown-arrow {
+            font-size: 10px;
+            transition: transform 0.3s;
+        }
+
+        .dropbtn:hover .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* Dropdown Content (Mega Menu) */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #fff;
+            min-width: 800px; /* Desktop width */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 30px 40px;
+            border-radius: 8px;
+            border-top: 4px solid var(--paypal-blue);
+            z-index: 100;
+        }
+
+        /* Desktop Hover Logic */
+        @media (min-width: 769px) {
+            .dropdown:hover .dropdown-content {
+                display: block;
+                animation: fadeIn 0.2s ease-in-out;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, 10px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        .dropdown-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .column {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .column h3 {
+            font-size: 16px;
+            color: var(--paypal-blue);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--paypal-blue);
+            display: inline-block;
+        }
+
+        .column a {
+            display: block;
+            padding: 8px 0;
+            color: #555;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .column a:hover {
+            color: var(--paypal-light-blue);
+            text-decoration: underline;
+        }
+
+        .buttons-section {
+            background: var(--bg-gray);
+            padding: 20px;
+            border-radius: 8px;
+            min-width: 200px;
+        }
+
+        .black-btn {
+            background-color: #000;
+            color: #fff;
+            text-align: center;
+            padding: 12px;
+            border-radius: 50px;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .black-btn:hover {
+            background-color: #333;
+            transform: translateY(-2px);
+        }
+
+        /* Right Buttons (Login/Signup) */
+        .right-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .login-btn {
+            border: 2px solid #000;
+            background: transparent;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .login-btn:hover {
+            background-color: #f5f5f5;
+        }
+
+        .signup-btn {
+            background: var(--paypal-blue);
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,48,135,0.3);
+            transition: 0.3s;
+        }
+
+        .signup-btn:hover {
+            background-color: var(--paypal-blue-hover);
+            box-shadow: 0 4px 8px rgba(0,48,135,0.4);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            /* Background Gradient + Image overlay */
+            background: linear-gradient(90deg, #003087 0%, #001f5c 100%);
+            color: white;
+            padding: 80px 5%;
+            display: flex;
+            align-items: center;
+            min-height: 450px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background Image Setup - Placeholder used here */
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            /* IMPORTANT: Yahan apni 'img5.png' lagana hai */
+            background-image: url('img5.png'); 
+            background-size: cover;
+            background-position: center;
+            opacity: 0.2; /* Image ko fade kar rahe hain taake text dikhe */
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+        }
+
+        .hero-content h1 {
+            font-size: 52px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .hero-content h3 {
+            font-size: 22px;
+            font-weight: 400;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .start-btn {
+            background-color: #fff;
+            color: var(--paypal-blue);
+            border: none;
+            padding: 14px 35px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .hero-content p {
+            font-size: 13px;
+            opacity: 0.9;
+            max-width: 450px;
+            line-height: 1.5;
+        }
+
+        /* --- SECTIONS COMMON --- */
+        .section-subhead {
+            text-align: center;
+            font-size: 28px;
+            color: var(--paypal-blue);
+            padding: 60px 20px 40px;
+            font-weight: 300;
+        }
+
+        .feature-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 60px 5%;
+            gap: 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .feature-section.reverse {
+            flex-direction: row-reverse;
+        }
+
+        .text-content {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .img-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .img-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            object-fit: cover;
+        }
+
+        .text-content h2 {
+            color: #000;
+            font-size: 36px;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            font-weight: 300;
+        }
+
+        .text-content p {
+            color: #444;
+            font-size: 17px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .learn-more {
+            color: var(--paypal-light-blue);
+            font-weight: bold;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .learn-more:hover {
+            text-decoration: underline;
+            gap: 12px; /* Arrow animation */
+        }
+
+        /* --- DISCLAIMER --- */
+        .disclaimer-box {
+            background-color: var(--bg-gray);
+            padding: 40px 5%;
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+            border-top: 1px solid #ddd;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            background: #fff;
+            padding: 50px 5% 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .footer-logo {
+            color: var(--paypal-blue);
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .footer-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .footer-links a:hover {
+            color: var(--paypal-blue);
+            text-decoration: underline;
+        }
+
+        .country-selector {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #000;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #eee;
+            padding-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .legal-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .legal-links a {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .copyright {
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* --- RESPONSIVE MEDIA QUERIES (Mobile Fix) --- */
+        @media (max-width: 768px) {
+            /* Navbar Fix */
+            .navbar {
+                padding: 10px 4%;
+            }
+
+            .menu-toggle {
+                display: block; /* Show hamburger */
+            }
+
+            /* Hide Nav Items Initially */
+            .nav-items {
+                display: none;
+                flex-direction: column;
+                position: fixed;
+                top: 70px; /* Navbar height */
+                left: 0;
+                width: 100%;
+                height: calc(100vh - 70px);
+                background: #fff;
+                padding: 20px;
+                align-items: flex-start;
+                overflow-y: auto; /* Scrollable menu */
+                border-top: 1px solid #eee;
+            }
+
+            .nav-items.active {
+                display: flex;
+                animation: slideDown 0.3s ease;
+            }
+
+            @keyframes slideDown {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            /* Dropdowns on Mobile */
+            .dropdown {
+                width: 100%;
+                flex-direction: column;
+                align-items: flex-start;
+                height: auto;
+                margin-bottom: 5px;
+            }
+
+            .dropbtn {
+                width: 100%;
+                justify-content: space-between;
+                padding: 15px 10px;
+                border-radius: 0;
+                font-size: 16px;
+                border-bottom: 1px solid transparent;
+            }
+            
+            .dropbtn:hover {
+                background: transparent;
+            }
+
+            /* Show active state style */
+            .dropbtn.active-mobile {
+                border-bottom: 1px solid #eee;
+                color: var(--paypal-blue);
+            }
+
+            .dropdown-content {
+                display: none; /* Hidden by default */
+                position: static;
+                transform: none;
+                width: 100%;
+                min-width: auto;
+                box-shadow: none;
+                padding: 10px 0 20px 20px;
+                border: none;
+                background: #fafafa;
+                border-radius: 0;
+            }
+
+            /* When dropdown is active */
+            .dropdown.mobile-active .dropdown-content {
+                display: block;
+            }
+
+            .dropdown-row {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .buttons-section {
+                display: none; /* Hide CTA boxes in mobile menu for cleaner look */
+            }
+
+            /* Right Section in Mobile Menu */
+            .right-section {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                margin-top: 20px;
+                padding-top: 20px;
+                border-top: 1px solid #eee;
+                display: flex; /* Force show inside nav */
+            }
+            
+            .help-link {
+                padding: 15px 10px;
+                font-size: 16px;
+                border-bottom: 1px solid #eee;
+                width: 100%;
+                text-align: left;
+            }
+
+            .login-btn, .signup-btn {
+                width: 100%;
+                text-align: center;
+                margin: 10px 0;
+                padding: 15px;
+                font-size: 16px;
+            }
+
+            /* Hero Section Mobile */
+            .hero {
+                padding: 50px 4%;
+                text-align: center;
+                justify-content: center;
+                min-height: 500px;
+            }
+
+            .hero-bg {
+                background-position: center right; /* Adjust focus */
+            }
+
+            .hero-content h1 {
+                font-size: 36px;
+            }
+
+            .hero-content h3 {
+                font-size: 18px;
+            }
+
+            /* Feature Sections Mobile */
+            .feature-section, .feature-section.reverse {
+                flex-direction: column;
+                padding: 40px 4%;
+                gap: 30px;
+            }
+
+            .text-content {
+                order: 2; /* Text comes after image */
+            }
+
+            .img-content {
+                order: 1;
+                width: 100%;
+            }
+
+            .text-content h2 {
+                font-size: 28px;
+            }
+
+            .text-content p {
+                font-size: 15px;
+            }
+
+            .section-subhead {
+                font-size: 22px;
+                padding: 40px 20px 20px;
+            }
+
+            /* Footer Mobile */
+            .footer-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <!-- Hamburger Icon -->
+            <button class="menu-toggle" onclick="toggleMenu()" aria-label="Toggle Menu">
+                ☰
+            </button>
+            
+            <!-- Logo (Replace src with 'img2.png') -->
+            <div class="logo-container">
+                <!-- Placeholder logo used here -->
+                <img src="img2.png" alt="PayPal Logo">
+            </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="nav-items" id="navItems">
+            
+            <!-- Personal Dropdown -->
+            <div class="dropdown mega-menu">
+                <button class="dropbtn" onclick="toggleMobileDropdown(this)">
+                    Personal <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="dropdown-content">
+                    <div class="dropdown-row">
+                        <div class="column">
+                            <h3>Shopping</h3>
+                            <a href="#">Buy Now, Pay Later</a>
+                            <a href="#">PayPal Credit</a>
+                            <a href="#">Pay with Rewards</a>
+                        </div>
+                        <div class="column">
+                            <h3>Send Money</h3>
+                            <a href="#">Send Money</a>
+                            <a href="#">Request Money</a>
+                            <a href="#">Split Bills</a>
+                        </div>
+                        <div class="buttons-section">
+                            <a href="#" class="black-btn">Get the App &rarr;</a>
+                            <a href="#" class="black-btn">How it Works &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Business Dropdown -->
+            <div class="dropdown mega-menu">
+                <button class="dropbtn" onclick="toggleMobileDropdown(this)">
+                    Business <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="dropdown-content">
+                    <div class="dropdown-row">
+                        <div class="column">
+                            <h3>Accept Payments</h3>
+                            <a href="#">Checkout</a>
+                            <a href="#">Invoicing</a>
+                            <a href="#">POS Terminal</a>
+                        </div>
+                        <div class="column">
+                            <h3>Business Loans</h3>
+                            <a href="#">Working Capital</a>
+                            <a href="#">Business Loan</a>
+                        </div>
+                        <div class="buttons-section">
+                            <a href="#" class="black-btn">Get Started &rarr;</a>
+                            <a href="#" class="black-btn">Pricing &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simple Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn" onclick="toggleMobileDropdown(this)">
+                    Advertiser <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="dropdown-content" style="min-width: 200px;">
+                    <a href="#" style="padding:10px; display:block;">About Ads</a>
+                    <a href="#" style="padding:10px; display:block;">Resources</a>
+                </div>
+            </div>
+
+            <button class="dropbtn" style="font-weight: normal;">Developer</button>
+
+            <!-- Right Side Buttons (Visible inside Nav on Mobile) -->
+            <div class="right-section">
+                <a href="#" class="help-link">Help</a>
+                <button class="login-btn">Log In</button>
+                <button class="signup-btn">Sign Up</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <!-- Background Image Layer (Overlay) -->
+        <div class="hero-bg"></div>
+        
+        <div class="hero-content">
+            <h1>Get $10 for <br>referring a friend</h1>
+            <h3>Invite a friend who doesn't have PayPal and you can get $10 each.</h3>
+            <button class="start-btn">Get Started</button>
+            <p>Terms apply. See paypal.com/us/invitepal. Offer may be canceled or modified at any time.</p>
+        </div>
+    </header>
+
+    <!-- SUB HEADING -->
+    <div class="section-subhead">
+        With ways to shop, pay and chip-in, <br>we're here for you.
+    </div>
+
+    <!-- SECTION 1: Pay in 4 -->
+    <section class="feature-section">
+        <div class="img-content">
+            <!-- Replace with 'img 6.png' -->
+            <img src="img 6.png" alt="Pay in 4">
+        </div>
+        <div class="text-content">
+            <h2>Buy now and pay later with Pay in 4</h2>
+            <p>Pay in 4 is PayPal's buy now, pay later installment solution. Just choose Pay Later and Pay in 4 at checkout through millions of online stores where PayPal is available and split your payment into 4 interest-free payments.</p>
+            <a href="#" class="learn-more">Learn More &rarr;</a>
+        </div>
+    </section>
+
+    <!-- SECTION 2: Crypto -->
+    <section class="feature-section reverse">
+        <div class="img-content">
+            <!-- Replace with 'img6.png' -->
+            <img src="img6.png" alt="Crypto">
+        </div>
+        <div class="text-content">
+            <h2>Start checking out with crypto</h2>
+            <p>PayPal gives you a new way to pay. Checkout with crypto when you shop at millions of online stores and get the same great PayPal experience.</p>
+            <a href="#" class="learn-more">Buy Crypto &rarr;</a>
+        </div>
+    </section>
+
+    <!-- SECTION 3: Send Money -->
+    <section class="feature-section">
+        <div class="img-content">
+            <!-- Replace with 'img4.png' -->
+            <img src="img4.png" alt="Send Money">
+        </div>
+        <div class="text-content">
+            <h2>Express yourself with animations</h2>
+            <p>Do more with friends - send money, split bills on PayPal quickly and easily. Choose from our new collection of animations to add a personal touch.</p>
+            <a href="#" class="learn-more">Send Money Now &rarr;</a>
+        </div>
+    </section>
+
+    <!-- SECTION 4: Notifications -->
+    <section class="feature-section reverse">
+        <div class="img-content">
+            <!-- Replace with 'img7.png' -->
+            <img src="img7.png" alt="App Notification">
+        </div>
+        <div class="text-content">
+            <h2>Get instant spend notifications</h2>
+            <p>Whether shopping at your usual store or somewhere new, we help keep checkout fast and your eligible purchase protected. You also get instant spend notifications.</p>
+            <a href="#" class="learn-more">Download the App &rarr;</a>
+        </div>
+    </section>
+
+    <!-- SECTION 5: Honey -->
+    <section class="feature-section">
+        <div class="img-content">
+            <!-- Replace with 'img8.png' -->
+            <img src="img8.png" alt="Honey">
+        </div>
+        <div class="text-content">
+            <h2>Save more with Honey</h2>
+            <p>Honey has joined the PayPal family. Use it to help find discounts at over 30,000 retailers online. Plus, Honey is 100% free.</p>
+            <a href="#" class="learn-more">Join Honey &rarr;</a>
+        </div>
+    </section>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer-box">
+        <p>* Paying friends back, or chipping in requires that you have an account with PayPal. A recipient will need to create an account with PayPal to receive money.</p>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <span class="footer-logo">PayPal</span>
+        <div class="footer-top">
+            <div class="footer-links">
+                <a href="#">Help</a>
+                <a href="#">Contact</a>
+                <a href="#">Fees</a>
+                <a href="#">Security</a>
+                <a href="#">Apps</a>
+            </div>
+            <div class="country-selector">
+                <span>🌏</span> United States
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="legal-links">
+                <a href="#">About</a>
+                <a href="#">Newsroom</a>
+                <a href="#">Jobs</a>
+                <a href="#">Investor Relations</a>
+                <a href="#">Privacy</a>
+                <a href="#">Legal</a>
+            </div>
+            <p class="copyright">© 2007-2025 PayPal. All rights reserved.</p>
+            <p class="copyright" style="margin-top:5px; color:#aaa;">PayPal is located at 2211 N 1st St. San Jose, CA 95131</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // Toggle Mobile Menu (Hamburger)
+        function toggleMenu() {
+            const navItems = document.getElementById('navItems');
+            navItems.classList.toggle('active');
+            
+            // Close menu when clicking outside is handled by window click listener (optional)
+        }
+
+        // Toggle Dropdowns on Mobile Only
+        function toggleMobileDropdown(btn) {
+            // Only run this logic if we are on mobile width
+            if (window.innerWidth <= 768) {
+                const parentDropdown = btn.parentElement;
+                
+                // Close other open dropdowns (Accordion effect)
+                const allDropdowns = document.querySelectorAll('.dropdown');
+                allDropdowns.forEach(d => {
+                    if (d !== parentDropdown && d.classList.contains('mobile-active')) {
+                        d.classList.remove('mobile-active');
+                        d.querySelector('.dropbtn').classList.remove('active-mobile');
+                    }
+                });
+
+                // Toggle current dropdown
+                parentDropdown.classList.toggle('mobile-active');
+                btn.classList.toggle('active-mobile');
+            }
+        }
+
+        // Close mobile menu when resizing back to desktop
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                const navItems = document.getElementById('navItems');
+                navItems.classList.remove('active');
+                document.querySelectorAll('.dropdown').forEach(d => {
+                    d.classList.remove('mobile-active');
+                    d.querySelector('.dropbtn').classList.remove('active-mobile');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <style>
+        /* General Reset and Body Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+           font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+      height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #1d2671, #c33764);
+        }
+
+        /* Main Calculator Container */
+        .calculator {
+            background-color: #ffffff;
+            width: 320px;
+            height: 90%;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Title Styling */
+        .calculator h3 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* Display Section (Two input boxes) */
+        .display-container {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        input {
+            width: 100%;
+            border: none;
+            outline: none;
+            text-align: right;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        /* The first input (history/operand) is smaller */
+        #history-input {
+            height: 60px;
+            font-size: 1rem;
+            color: #777;
+            background-color:#f8f9fa ;
+            border: 2px solid #d45d81;
+        }
+
+        /* The second input (current result) is larger */
+        #result-input {
+            height: 60px;
+            font-size: 2rem;
+            font-weight: bold;
+            background-color: #f8f9fa;
+            border: 2px solid #d45d81
+        }
+
+        /* Keypad Grid */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* Button Styling */
+        button {
+            height: 55px;
+            width: 65px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            transition: all 0.3s ease;
+            align-items: center;
+            margin: 0 auto; /* Center buttons in grid cells */
+              background-color: liner-gradient (135deg,#667eea ,#764ba2);
+        }
+        button:hover{
+            transform: scale(1.05);
+            background-color: liner-gradient (135deg,#764ba2,#667eea);
+
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Color Schemes based on prompt */
+        
+        /* Blue-Purple style for Functional Keys and Numbers */
+        .btn-func, .btn-num {
+            background-color: #e0eafc;
+            background: linear-gradient(to bottom,#8e74ce,#6a53b4); 
+            /* Or a touch of purple as requested: */
+            background: #f3e7e9;
+            background: linear-gradient(to bottom,#8e74ce,#6a53b4);
+            transition: transform 0.1s;
+            color:white;
+        }
+        
+        /* Specific styling for AC, DEL, % to give a bluish tint */
+        .btn-func {
+       background: linear-gradient(to bottom,#8e74ce,#6a53b4);
+            color:white;
+        }
+
+        /* Red style for Operators (+, -, *, /, =) */
+        .btn-op {
+            background: linear-gradient(to bottom right, #ff6b6b, #ee5253);
+            color: white;
+        }
+        
+        /* Span the zero button if needed, or keep circular. 
+           Standard layout usually makes 0 span two columns or just 1. 
+           Keeping it 1 circle for symmetrical design based on the "standard" prompt */
+        .btn-zero {
+            grid-column: span 1; 
+        }
+
+        /* Responsive */
+        @media (max-width: 350px) {
+            .calculator {
+                width: 100%;
+                border-radius: 0;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <h3>Calculator</h3>
+        
+        <div class="display-container">
+            <!-- Top input for previous operand/history -->
+            <input type="text" id="history-input" readonly placeholder="">
+            <!-- Bottom input for current number -->
+            <input type="text" id="result-input" readonly placeholder="0">
+        </div>
+
+        <div class="keypad">
+            <!-- Row 1 -->
+            <button class="btn-func" onclick="clearDisplay()">AC</button>
+            <button class="btn-func" onclick="deleteLast()">⌫</button>
+            <button class="btn-func" onclick="appendValue('%')">%</button>
+            <button class="btn-op" onclick="appendValue('/')">÷</button>
+
+            <!-- Row 2 -->
+            <button class="btn-num" onclick="appendValue('7')">7</button>
+            <button class="btn-num" onclick="appendValue('8')">8</button>
+            <button class="btn-num" onclick="appendValue('9')">9</button>
+            <button class="btn-op" onclick="appendValue('*')">×</button>
+
+            <!-- Row 3 -->
+            <button class="btn-num" onclick="appendValue('4')">4</button>
+            <button class="btn-num" onclick="appendValue('5')">5</button>
+            <button class="btn-num" onclick="appendValue('6')">6</button>
+            <button class="btn-op" onclick="appendValue('-')">−</button>
+
+            <!-- Row 4 -->
+            <button class="btn-num" onclick="appendValue('1')">1</button>
+            <button class="btn-num" onclick="appendValue('2')">2</button>
+            <button class="btn-num" onclick="appendValue('3')">3</button>
+            <button class="btn-op" onclick="appendValue('+')">+</button>
+
+            <!-- Row 5 -->
+            <button class="btn-func" onclick="toggleSign()">+/-</button>
+            <button class="btn-num" onclick="appendValue('0')">0</button>
+            <button class="btn-num" onclick="appendValue('.')">.</button>
+            <button class="btn-op" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+
+
+    <script src="app.js"></script>
+</body>
+</html>
